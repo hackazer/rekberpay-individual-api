@@ -110,11 +110,11 @@ curl https://api.rekberpay.com/v1/public/users/budi.santoso
     "data": {
         "username": "budi.santoso",
         "full_name": "Budi Santoso",
-        "is_verified": false,
+        "is_verified": true,
         "joined_at": "2026-10-13T14:23:17.597Z",
-        "total_escrows_completed": 0,
-        "average_rating": null,
-        "rating_count": 0,
+        "total_escrows_completed": 4,
+        "average_rating": 5,
+        "rating_count": 1,
         "social_instagram": null,
         "social_shopee": null,
         "social_tiktokshop": null,
@@ -122,13 +122,26 @@ curl https://api.rekberpay.com/v1/public/users/budi.santoso
         "fraud_flagged": false,
         "fraud_flagged_at": null,
         "account_status": "active",
-        "recent_ratings": []
+        "recent_ratings": [
+            {
+                "stars": 5,
+                "review": "Barang sesuai, pengiriman cepat",
+                "created_at": "2026-11-02T08:14:51.000Z",
+                "rater_username": "sari.wulandari",
+                "rater_is_verified": false,
+                "ratee_role": "seller",
+                "via_partner": null
+            }
+        ]
     }
 }
 ```
 
 Each rating has `stars`, `review`, `created_at`, `rater_username`,
 `rater_is_verified`, `ratee_role` (`buyer` or `seller`) and `via_partner`.
+The list endpoint and the profile work out `total_escrows_completed` and the
+rating numbers separately, so they can differ for a while. For one member, trust
+the profile.
 
 | Status | Code | When |
 |--------|------|------|
@@ -162,8 +175,18 @@ curl "https://api.rekberpay.com/v1/public/users/budi.santoso/ratings?limit=5"
     "data": {
         "page": 1,
         "limit": 5,
-        "total": 0,
-        "items": []
+        "total": 1,
+        "items": [
+            {
+                "stars": 5,
+                "review": "Barang sesuai, pengiriman cepat",
+                "created_at": "2026-11-02T08:14:51.000Z",
+                "rater_username": "sari.wulandari",
+                "rater_is_verified": false,
+                "ratee_role": "seller",
+                "via_partner": null
+            }
+        ]
     }
 }
 ```

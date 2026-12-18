@@ -171,6 +171,11 @@ refusals (`NONKYC_LIMIT_*`) also carry a top-level `limits` object, next to
 
 Docs: https://docs.rekberpay.com/reference/errors and https://docs.rekberpay.com/guides/errors-and-rate-limits
 
+Send `Content-Type: application/json` only when the request has a JSON body. A
+`DELETE` or `POST` with that header and an empty body is refused before your key
+is even checked, with `400 FST_ERR_CTP_EMPTY_JSON_BODY`. The samples in this repo
+already do this.
+
 ## Rate limits
 
 | Budget | Limit |

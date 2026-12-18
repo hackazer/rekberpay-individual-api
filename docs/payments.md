@@ -37,7 +37,7 @@ still gets `401 INVALID_TOKEN`.
 curl "https://api.rekberpay.com/v1/gateways/available-methods?amount=250000"
 ```
 
-`200 OK` (trimmed)
+`200 OK` (trimmed to two methods; the live list can hold more)
 
 ```json
 {
@@ -45,14 +45,22 @@ curl "https://api.rekberpay.com/v1/gateways/available-methods?amount=250000"
     "data": [
         {
             "provider": "manual_qris",
-            "display_name": "Manual QRIS (static)",
+            "display_name": "QRIS",
             "supported_methods": ["qris"],
             "is_manual": true,
             "is_wallet": false,
-            "fee_mode": "tiered",
-            "fee_tier_threshold_idr": 100000,
-            "fee_below_fixed_idr": 150,
-            "fee_above_percent": 0.9
+            "fee_percent": 0.9,
+            "fee_fixed": 0,
+            "fee_mode": "flat",
+            "fee_tier_threshold_idr": 0,
+            "fee_below_fixed_idr": 0,
+            "fee_below_percent": 0,
+            "fee_above_percent": 0,
+            "surcharge": 2250,
+            "payment_fee": 2250,
+            "fee_bearer": "buyer",
+            "seller_fee": 0,
+            "payer_total": 252250
         },
         {
             "provider": "bank_transfer_manual",
@@ -60,9 +68,23 @@ curl "https://api.rekberpay.com/v1/gateways/available-methods?amount=250000"
             "supported_methods": ["bank_transfer"],
             "is_manual": true,
             "is_wallet": false,
-            "fee_mode": "flat",
             "fee_percent": 0,
-            "fee_fixed": 1000
+            "fee_fixed": 2000,
+            "fee_mode": "flat",
+            "fee_tier_threshold_idr": 0,
+            "fee_below_fixed_idr": 0,
+            "fee_below_percent": 0,
+            "fee_above_percent": 0,
+            "config": {
+                "bank_name": "Bank BCA",
+                "account_number": "0000000000",
+                "account_holder": "PT. INOVASI KSATRIA INDONESIA"
+            },
+            "surcharge": 2000,
+            "payment_fee": 2000,
+            "fee_bearer": "buyer",
+            "seller_fee": 0,
+            "payer_total": 252000
         }
     ]
 }
@@ -72,12 +94,14 @@ curl "https://api.rekberpay.com/v1/gateways/available-methods?amount=250000"
 payment. RekberPay sets the fee per payment method and can change it, so the
 fee figures in these examples are only samples. Read the real fee from this
 answer (best with the `amount` quote) and from the pay answer. `is_manual: true` means RekberPay checks the transfer by hand, so the
-buyer must call `claim-payment` after paying. Other fields can appear: the
-tiered fee fields (`fee_tier_threshold_idr`, `fee_below_fixed_idr`,
-`fee_below_percent`, `fee_above_percent`), `va_channels` and
+buyer must call `claim-payment` after paying. With `fee_mode: "tiered"`,
+amounts below `fee_tier_threshold_idr` pay `fee_below_fixed_idr` plus
+`fee_below_percent` percent, and amounts from it pay `fee_above_percent`
+percent. Other fields can appear: `va_channels` and
 `default_va_channel` for virtual accounts, `cstore_channels` for store payment
 codes, `min_amount` and `max_amount` for the balance, and a `config` object
-with the bank account or QRIS image of a manual method. Prefer the `amount`
+with the bank account or QRIS image of a manual method (the account number
+above is a placeholder). Prefer the `amount`
 quote over computing a fee from these yourself.
 
 ---
@@ -192,18 +216,19 @@ same for any method: whenever `pay_total` is in the answer, show and ask for
     "success": true,
     "data": {
         "payment_link_id": "00000005-0000-4000-8000-000000000000",
+        "gateway_order_id": "RBP-00000001-1791901512007-4f3c2a19",
         "method": "bank_transfer",
         "provider": "bank_transfer_manual",
-        "va_number": "1234567890",
+        "va_number": "0000000000",
         "va_bank": "bank_mandiri",
         "expires_at": "2026-11-10T03:12:44.000Z",
-        "amount": 251000,
+        "amount": 252000,
         "escrow_amount": 250000,
-        "surcharge": 1000,
-        "payment_fee": 1000,
+        "surcharge": 2000,
+        "payment_fee": 2000,
         "fee_bearer": "buyer",
         "seller_fee": 0,
-        "pay_total": 251347,
+        "pay_total": 252347,
         "unique_code": 347
     }
 }
