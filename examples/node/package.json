@@ -1,0 +1,15 @@
+{
+  "name": "rekberpay-individual-node-example",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart URL escrow flow for the RekberPay personal API. No dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node flow.mjs",
+    "dry-run": "node flow.mjs --dry-run",
+    "test": "node sign.test.mjs"
+  }
+}

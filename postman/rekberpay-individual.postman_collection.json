@@ -1,0 +1,874 @@
+{
+  "info": {
+    "name": "RekberPay personal API",
+    "description": "Personal (individual) API at https://api.rekberpay.com/v1. Docs: https://docs.rekberpay.com. Set apiKey to a personal API key. The caller of from-link becomes the buyer. No sandbox: every call is real.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.rekberpay.com/v1"
+    },
+    {
+      "key": "apiKey",
+      "value": "<your-api-key>"
+    },
+    {
+      "key": "escrowId",
+      "value": "00000001-0000-4000-8000-000000000000"
+    },
+    {
+      "key": "orderId",
+      "value": "00000006-0000-4000-8000-000000000000"
+    },
+    {
+      "key": "username",
+      "value": "budi.santoso"
+    },
+    {
+      "key": "signedLink",
+      "value": "https://rekberpay.com/?amount=250000&category=service&expires=1798761600&item=Jasa%20Logo%20Design&ref=ORDER_12345&seller=00000002-0000-4000-8000-000000000000&v=1&sig=<hex-signature>"
+    }
+  ],
+  "item": [
+    {
+      "name": "Escrows",
+      "item": [
+        {
+          "name": "Create an escrow from a signed link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/from-link",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "from-link"
+              ]
+            },
+            "description": "Sign the link on your server first (see examples/). The caller becomes the buyer.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"link\": \"{{signedLink}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create an escrow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrows",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"seller\",\n  \"item_name\": \"Kamera Fujifilm X-T30 bekas\",\n  \"amount\": 250000,\n  \"category\": \"goods\",\n  \"description\": \"Body only, lengkap dengan dus.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List your escrows",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/escrows?active=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows"
+              ],
+              "query": [
+                {
+                  "key": "active",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Get an escrow",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Preview an escrow",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}",
+                "preview"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Mark as shipped (seller)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}/send",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}",
+                "send"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courier\": \"jne\",\n  \"tracking_number\": \"CGK0123456789\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Confirm receipt (buyer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}",
+                "confirm"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Release the funds (buyer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}/release",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}",
+                "release"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel an escrow",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}",
+                "cancel"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "List payment methods",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/gateways/available-methods?amount=250000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "gateways",
+                "available-methods"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "250000"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Estimate the escrow fee",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/fee-estimate?amount=250000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "fee-estimate"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "250000"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Start a payment (buyer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}",
+                "pay"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"qris\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get the payment status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}/payment-status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}",
+                "payment-status"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Report a manual transfer (buyer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/escrows/{{escrowId}}/claim-payment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "escrows",
+                "{{escrowId}}",
+                "claim-payment"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jasa Pembayaran",
+      "item": [
+        {
+          "name": "Get the service settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar/config",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar",
+                "config"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Quote the fee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar/quote",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar",
+                "quote"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_price\": 150000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_url\": \"https://shop.example.com/products/keyboard-tkl\",\n  \"target_label\": \"Keyboard mekanikal TKL\",\n  \"item_price\": 150000,\n  \"notes\": \"Warna hitam, switch brown.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Get an order",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar",
+                "{{orderId}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Cancel an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar/{{orderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar",
+                "{{orderId}}",
+                "cancel"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Pay for an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar/{{orderId}}/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar",
+                "{{orderId}}",
+                "pay"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"method\": \"qris\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get the order payment status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar/{{orderId}}/payment-status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar",
+                "{{orderId}}",
+                "payment-status"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Report a manual transfer for an order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID v4. Reuse the same value when you retry the same operation."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jasabayar/{{orderId}}/claim-payment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "jasabayar",
+                "{{orderId}}",
+                "claim-payment"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public directory",
+      "item": [
+        {
+          "name": "Browse users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/users?search=budi&limit=24",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "budi"
+                },
+                {
+                  "key": "limit",
+                  "value": "24"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get a user profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/users/{{username}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "users",
+                "{{username}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "List a user's ratings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/public/users/{{username}}/ratings?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "users",
+                "{{username}}",
+                "ratings"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Account",
+      "item": [
+        {
+          "name": "Get the personal API key (masked)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me/api-key",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me",
+                "api-key"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
